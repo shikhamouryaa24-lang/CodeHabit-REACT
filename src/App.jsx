@@ -31,7 +31,10 @@ export default function App() {
   const topics = asArray(store.topics);
   const customSubjects = asArray(customRaw);
   const tasks = asArray(tasksRaw);
-  const prefs = { night: false, zoom: 1, ...prefsRaw };
+  // Always start from valid values, including over a broken saved text size.
+  const withDefaults = (p) => ({ night: !!p.night, zoom: Number(p.zoom) || 1 });
+  const prefs = withDefaults(prefsRaw);
+  const updatePrefs = (update) => setPrefs((p) => update(withDefaults(p)));
 
   const setTopics = (update) =>
     setStore((s) => ({ ...s, topics: typeof update === "function" ? update(asArray(s.topics)) : update }));
@@ -100,7 +103,7 @@ export default function App() {
         )}
         {view === "todos" && <Todos tasks={tasks} setTasks={setTasks} />}
         {view === "settings" && (
-          <Settings prefs={prefs} setPrefs={setPrefs} profile={profile} setProfile={setProfile} />
+          <Settings prefs={prefs} setPrefs={updatePrefs} profile={profile} setProfile={setProfile} />
         )}
       </div>
     </div>
